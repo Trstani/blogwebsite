@@ -9,7 +9,7 @@ Platform blog multi-penulis untuk [blog.create-eve.com](https://blog.create-eve.
 - Search bar dan chip kategori di homepage, Editor's Pick (otomatis), Collections (3 tag teratas), dan Writer of the Week (otomatis).
 - Halaman `/explore` dengan filter kategori, tag, dan pencarian; saran pencarian (autocomplete) di navbar.
 - Komentar dan balasan, like, bookmark, serta notifikasi.
-- Berlangganan weekly digest dengan konfirmasi email (double opt-in). Pengiriman digest belum tersedia.
+- Berlangganan weekly digest dengan konfirmasi email (double opt-in). Digest dikirim otomatis setiap **Senin pukul 08:00 WIB**: maksimal 5 artikel terpopuler dari 7 hari terakhir, lengkap dengan tautan unsubscribe. Tidak dikirim bila minggu itu tidak ada artikel baru.
 
 **Penulis**
 - Registrasi dengan verifikasi OTP email, reset password, dan profil (avatar, bio).
@@ -109,7 +109,15 @@ Salinan lengkap ada di `.env.example`.
 | `QUEUE_CONNECTION=database` | Email dikirim lewat queue, jadi `php artisan queue:work` harus berjalan |
 | `CACHE_STORE=database` | Highlight homepage di-cache 1 jam; `php artisan cache:clear` untuk melihat perubahan langsung |
 
-Tugas terjadwal (`php artisan schedule:work`, atau cron `schedule:run` di server): `cleanup:expired-otp` (harian) dan `cleanup:orphan-images` (harian pukul 02:00).
+Tugas terjadwal (`php artisan schedule:work`, atau cron `schedule:run` di server): `cleanup:expired-otp` (harian), `cleanup:orphan-images` (harian pukul 02:00), dan `digest:send-weekly` (Senin 08:00 WIB). Digest diantrekan, jadi `queue:work` juga harus berjalan.
+
+Perintah digest bisa dijalankan manual:
+```bash
+php artisan digest:send-weekly --dry-run   # lihat artikel dan jumlah penerima, tanpa mengirim
+php artisan digest:send-weekly             # antrekan sekarang (tiap pelanggan maksimal 1x per 6 hari)
+php artisan digest:send-weekly --force --delay=15   # abaikan batas mingguan; jeda 15 detik antar email
+```
+Batas kirim email hosting bersama biasanya terbatas per jam; atur `--delay` bila jumlah pelanggan besar.
 
 ## Struktur singkat
 
