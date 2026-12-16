@@ -5,6 +5,10 @@
         subtitle="Thoughts, ideas, and stories from our team."
     />
 
+    {{-- Search + kategori + Editor's Pick (di atas Featured) --}}
+    <x-home-filter-bar :categories="$categories" />
+    <x-editors-pick :article="$editorsPick" />
+
     @php
         $featuredObj = null;
         if ($featured) {
@@ -210,6 +214,15 @@
         </div>
 
     </section>
+
+
+    {{-- =========================================================
+         SUBSCRIBE + COLLECTIONS + WRITER OF THE WEEK
+         ========================================================= --}}
+    <div class="space-y-6 pb-14">
+        <x-collections-strip :collections="$collections" />
+        <x-writer-of-the-week :writer="$writerOfTheWeek" />
+    </div>
 
 
     {{-- =========================================================

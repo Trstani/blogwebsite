@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\Admin\LegalPageController;
 use App\Http\Controllers\LikeBookmarkController;
+use App\Services\HomepageHighlights;
 use App\Jobs\DeleteCloudinaryImageJob;
 use App\Models\Article;
 use App\Models\Category;
@@ -78,6 +79,13 @@ Route::get('/', function () {
         ->take(10)
         ->get();
 
+    // Highlight otomatis: Editor's Pick, Collections, Writer of the Week
+    $highlights = app(HomepageHighlights::class);
+    $editorsPick = $highlights->editorsPick($featured?->id);
+    $collections = $highlights->collections();
+    $writerOfTheWeek = $highlights->writerOfTheWeek();
+    $categories = Category::all();
+
     return view(
         'MainPage.homepage',
         compact(
@@ -86,7 +94,11 @@ Route::get('/', function () {
             'trendingArticles',
             'recentArticles',
             'mostDiscussedArticles',
-            'popularTags'
+            'popularTags',
+            'editorsPick',
+            'collections',
+            'writerOfTheWeek',
+            'categories'
         )
     );
 })->name('home');
