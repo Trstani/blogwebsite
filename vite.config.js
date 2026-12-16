@@ -17,6 +17,9 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Diisi hanya saat dev di container (lihat compose.yaml); kosong = perilaku default.
+        host: process.env.VITE_HOST || undefined,
+        hmr: process.env.VITE_HMR_HOST ? { host: process.env.VITE_HMR_HOST } : undefined,
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

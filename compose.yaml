@@ -1,0 +1,107 @@
+# Environment development dengan Podman.
+# Build image PERTAMA KALI pakai perintah di bawah (podman-compose 1.5 tidak meneruskan
+# opsi network ke podman build, dan jaringan pasta bisa macet saat apt-get update):
+#   podman build --network=host --target app-dev  -t localhost/blogwebsite-app-dev:latest .
+#   podman build --network=host --target vite-dev -t localhost/blogwebsite-vite-dev:latest .
+# Lalu:
+#   podman-compose up -d          # jalankan semua service
+#   podman-compose logs -f app  # lihat log
+#   podman-compose down         # hentikan (data DB tetap di volume)
+#
+# Nilai di bagian `environment` menimpa isi file .env, jadi .env tetap
+# bisa dipakai untuk setting lain (mis. APP_KEY).
+
+x-app-env: &app-env
+  APP_ENV: local
+  APP_DEBUG: "true"
+  APP_URL: http://localhost:8000
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: blogwebsite
+  DB_USERNAME: blog
+  DB_PASSWORD: blogsecret
+  # Email ditangkap Mailpit (UI: http://localhost:8025), tidak keluar ke internet
+  MAIL_MAILER: smtp
+  MAIL_SCHEME: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_USERNAME: ""
+  MAIL_PASSWORD: ""
+  MAIL_FROM_ADDRESS: noreply@blog.test
+  QUEUE_CONNECTION: database
+  CACHE_STORE: database
+  SESSION_DRIVER: database
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app-dev
+    image: localhost/blogwebsite-app-dev:latest
+    working_dir: /app
+    volumes:
+      - ./:/app:Z
+      - vendor:/app/vendor
+      - composer-cache:/root/.composer/cache
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *app-env
+      APP_ROLE: web   # service ini yang menjalankan composer install & migrate
+    depends_on:
+      - db
+      - mailpit
+
+  queue:
+    image: localhost/blogwebsite-app-dev:latest
+    working_dir: /app
+    volumes:
+      - ./:/app:Z
+      - vendor:/app/vendor
+    environment:
+      <<: *app-env
+    depends_on:
+      - app
+    command: ["php", "artisan", "queue:listen", "--tries=1"]
+
+  vite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: vite-dev
+    image: localhost/blogwebsite-vite-dev:latest
+    working_dir: /app
+    volumes:
+      - ./:/app:Z
+      - node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_HOST: 0.0.0.0
+      VITE_HMR_HOST: localhost
+
+  db:
+    image: docker.io/library/mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: rootsecret
+      MYSQL_DATABASE: blogwebsite
+      MYSQL_USER: blog
+      MYSQL_PASSWORD: blogsecret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+
+  mailpit:
+    image: docker.io/axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  db-data:
+  composer-cache:
+  vendor:
+  node_modules:
