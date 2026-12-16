@@ -220,6 +220,7 @@
          SUBSCRIBE + COLLECTIONS + WRITER OF THE WEEK
          ========================================================= --}}
     <div class="space-y-6 pb-14">
+        <x-subscribe-banner />
         <x-collections-strip :collections="$collections" />
         <x-writer-of-the-week :writer="$writerOfTheWeek" />
     </div>
