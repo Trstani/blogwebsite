@@ -41,5 +41,6 @@ Thumbs.db
 .nitpick
 .env.*.local
 *.md
+!README.md
 
 tests/
