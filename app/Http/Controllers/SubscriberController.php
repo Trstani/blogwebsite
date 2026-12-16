@@ -16,7 +16,17 @@ class SubscriberController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email:rfc|max:255',
+            'email' => [
+                'required',
+                'string',
+                'max:255',
+                'email:rfc',
+                // `email:rfc` menganggap "a@b" valid. Wajib ada titik di domain dan TLD minimal 2 karakter
+                // supaya email konfirmasi tidak diantrekan ke alamat yang pasti tidak bisa dikirimi.
+                'regex:/^[^@\s]+@([\p{L}\p{N}-]+\.)+[\p{L}\p{N}-]{2,}$/u',
+            ],
+        ], [
+            'email.regex' => 'The email field must be a valid email address.',
         ]);
 
         $email = strtolower(trim($validated['email']));
