@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\Admin\LegalPageController;
 use App\Http\Controllers\LikeBookmarkController;
+use App\Http\Controllers\SubscriberController;
 use App\Services\HomepageHighlights;
 use App\Jobs\DeleteCloudinaryImageJob;
 use App\Models\Article;
@@ -102,6 +103,15 @@ Route::get('/', function () {
         )
     );
 })->name('home');
+
+// Newsletter subscribe (double opt-in)
+Route::post('/subscribe', [SubscriberController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('subscribe');
+Route::get('/subscribe/confirm/{token}', [SubscriberController::class, 'confirm'])
+    ->name('subscribe.confirm');
+Route::get('/unsubscribe/{token}', [SubscriberController::class, 'unsubscribe'])
+    ->name('subscribe.unsubscribe');
 
 
 // Authentication page
