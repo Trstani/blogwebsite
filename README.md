@@ -122,7 +122,7 @@ resources/views/components/           komponen Blade (<x-nama>)
 Dockerfile, compose.yaml, container/  environment development Podman
 ```
 
-Route sebagian besar berupa closure di `routes/*.php`. Folder `tests/` sengaja tidak ada di repo.
+Route sebagian besar berupa closure di `routes/*.php`. Folder `tests/` tidak dilacak di git (ada di `.gitignore` sejak commit `daa0512`), jadi repo ini belum menyertakan pengujian otomatis; pengujian dilakukan manual.
 
 ## Kontribusi
 
