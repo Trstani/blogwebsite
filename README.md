@@ -116,7 +116,9 @@ Perintah digest bisa dijalankan manual:
 php artisan digest:send-weekly --dry-run   # lihat artikel dan jumlah penerima, tanpa mengirim
 php artisan digest:send-weekly             # antrekan sekarang (tiap pelanggan maksimal 1x per 6 hari)
 php artisan digest:send-weekly --force --delay=15   # abaikan batas mingguan; jeda 15 detik antar email
+php artisan digest:send-weekly --to=anda@example.com # kirim SATU email uji ke alamat itu saja
 ```
+Opsi `--to` mengirim langsung (terlihat jika SMTP gagal), tidak mengantre ke pelanggan lain, dan tidak mengubah `last_digest_at`, jadi aman dipakai kapan saja tanpa mengganggu jadwal Senin. Bila alamat itu bukan pelanggan, tautan unsubscribe di emailnya tidak berfungsi.
 Batas kirim email hosting bersama biasanya terbatas per jam; atur `--delay` bila jumlah pelanggan besar.
 
 ## Struktur singkat
