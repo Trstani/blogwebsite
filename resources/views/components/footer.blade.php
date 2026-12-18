@@ -127,7 +127,7 @@
                             </svg>
 
                             <p class="leading-relaxed">
-                                Jakarta Garden City, Jalan Matana 3 No.50,<br>
+                                Jakarta Garden City, Jalan Matana,<br>
                                 Cakung Timur, Jakarta Timur,<br>
                                 DKI Jakarta 13910
                             </p>
@@ -157,37 +157,8 @@
                             </svg>
 
                             <p class="leading-relaxed">
-                                Jl. Elang 1, Talang Jauh,<br>
-                                Jelutung, Jambi
-                            </p>
-                        </div>
-
-                        {{-- Tangerang --}}
-                        <div class="flex items-start gap-2.5">
-                            <svg
-                                class="mt-0.5 h-4 w-4 flex-shrink-0 text-cyan-500"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="1.7"
-                                    d="M12 21s7-5.25 7-11a7 7 0 1 0-14 0c0 5.75 7 11 7 11Z"
-                                />
-                                <circle
-                                    cx="12"
-                                    cy="10"
-                                    r="2.25"
-                                    stroke-width="1.7"
-                                />
-                            </svg>
-
-                            <p class="leading-relaxed">
-                                Paddington Heights, Alam Sutera,<br>
-                                Tangerang, Banten
+                                Jl. Jenderal Sudirman,<br>
+                                The Hok, Kota Jambi
                             </p>
                         </div>
 
