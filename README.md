@@ -30,7 +30,7 @@ Platform blog multi-penulis untuk [blog.create-eve.com](https://blog.create-eve.
 | Queue dan cache | driver `database` |
 | Email | SMTP (Mailpit saat development) |
 
-> `composer.json` menulis `php: ^8.3`, tetapi `composer.lock` memuat paket Symfony 8 yang butuh PHP 8.4.1 atau lebih baru. Gunakan PHP 8.4.
+> `composer.json` mensyaratkan `php: ^8.4`. Paket Symfony 8 di `composer.lock` butuh PHP 8.4.1 atau lebih baru, jadi gunakan PHP 8.4.1+ (di cPanel, pastikan domain memakai `alt-php84` dan ekstensi `pdo_mysql` aktif).
 
 ## Menjalankan dengan Podman (disarankan)
 
