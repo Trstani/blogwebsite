@@ -41,6 +41,7 @@
                                     class="h-full w-full object-cover
                                            transition-transform duration-500
                                            group-hover:scale-110"
+                                    style="object-position: {{ $article->thumbnail_position ?? '50% 50%' }};"
                                 />
                             @else
                                 <div

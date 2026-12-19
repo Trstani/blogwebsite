@@ -26,6 +26,7 @@
                     decoding="async"
                     class="h-full w-full object-cover transition-transform duration-500
                            group-hover:scale-105"
+                    style="object-position: {{ $article->thumbnail_position ?? '50% 50%' }};"
                     onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                 />
 

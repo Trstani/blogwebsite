@@ -496,7 +496,8 @@
                             aspect-[16/10] sm:aspect-[16/9] md:aspect-[2/1]">
                     <img src="{{ imageUrl($article->cover_image) }}"
                          alt="{{ $article->title }}"
-                         class="absolute inset-0 h-full w-full object-cover object-center" />
+                         class="absolute inset-0 h-full w-full object-cover object-center"
+                         style="object-position: {{ coverObjectPosition($article) }};" />
                 </div>
             </figure>
         @endif

@@ -20,6 +20,7 @@
                 'author' => $featured->author->name ?? '',
                 'date' => fmtDate($featured->published_at) ?: $featured->created_at->format('M d, Y'),
                 'thumbnail' => $featured->cover_image ?: null,
+                'thumbnail_position' => coverObjectPosition($featured),
             ];
         }
 
@@ -31,6 +32,7 @@
             'author' => $a->author->name ?? '',
             'date' => fmtDate($a->published_at) ?: $a->created_at->format('M d, Y'),
             'thumbnail' => $a->cover_image ?: null,
+            'thumbnail_position' => coverObjectPosition($a),
         ])->values();
     @endphp
 
@@ -138,6 +140,7 @@
                     'author' => $a->author->name ?? '',
                     'views' => $a->views,
                     'thumbnail' => $a->cover_image ?: null,
+                    'thumbnail_position' => coverObjectPosition($a),
                 ])->values()" />
 
                 <x-popular-topics-sidebar :tags="$popularTags" />
@@ -149,6 +152,7 @@
                     'author' => $a->author->name ?? '',
                     'discussion_count' => $a->discussion_count,
                     'thumbnail' => $a->cover_image ?: null,
+                    'thumbnail_position' => coverObjectPosition($a),
                 ])->values()" />
 
             </div>
@@ -193,6 +197,7 @@
                     'author' => $article->author->name ?? '',
                     'date' => fmtDate($article->published_at) ?: $article->created_at->format('M d, Y'),
                     'thumbnail' => $article->cover_image ?: null,
+                    'thumbnail_position' => coverObjectPosition($article),
                     'views' => $article->views,
                     'discussion_count' => $article->discussion_count,
                 ]" />

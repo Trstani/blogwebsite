@@ -178,6 +178,7 @@ Route::get('/explore', function (Request $request) {
                 $a->published_at ?? $a->created_at
             )->format('M d, Y'),
             'thumbnail' => ImageHelper::imageUrl($a->cover_image),
+            'thumbnail_position' => coverObjectPosition($a),
             'views' => $a->views,
             'discussion_count' => $a->discussion_count,
         ];

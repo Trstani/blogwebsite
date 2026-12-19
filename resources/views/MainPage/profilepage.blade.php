@@ -243,6 +243,7 @@
                             'date'        => $article->published_at ? $article->published_at->format('M d, Y') : $article->created_at->format('M d, Y'),
                             'status'      => $article->status,
                             'thumbnail'   => $article->cover_image ?: null,
+                            'thumbnail_position'   => coverObjectPosition($article),
                             'views'       => $article->views ?? 0,
                         ]" />
                     @endforeach

@@ -37,6 +37,7 @@
                         class="absolute inset-0 h-full w-full object-cover
                                transition-transform duration-700
                                group-hover:scale-[1.03]"
+                        style="object-position: {{ $featured->thumbnail_position ?? '50% 50%' }};"
                     />
                 @else
                     <div class="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black"></div>
@@ -165,6 +166,7 @@
                         class="absolute inset-0 h-full w-full object-cover
                                transition-transform duration-700
                                group-hover:scale-105"
+                        style="object-position: {{ $article->thumbnail_position ?? '50% 50%' }};"
                     />
                 @else
                     <div class="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black"></div>
@@ -248,6 +250,7 @@
                         class="absolute inset-0 h-full w-full object-cover
                             transition-transform duration-700
                             group-hover:scale-105"
+                        style="object-position: {{ $article->thumbnail_position ?? '50% 50%' }};"
                     />
                 @else
                     <div class="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black"></div>

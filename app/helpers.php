@@ -46,3 +46,16 @@ function fmtDate(?string $date): string
 {
     return $date ? Carbon::parse($date)->format('M d, Y') : '';
 }
+
+/**
+ * Nilai CSS `object-position` untuk cover artikel, mis. "30% 70%".
+ * Menerima model Article (atau objek dengan properti cover_position_x/y).
+ * Nilai di luar 0-100 atau kosong dianggap tengah (50).
+ */
+function coverObjectPosition(?object $article): string
+{
+    $clamp = fn ($v) => max(0, min(100, (int) ($v ?? 50)));
+
+    return $clamp($article->cover_position_x ?? null) . '% ' . $clamp($article->cover_position_y ?? null) . '%';
+}
+

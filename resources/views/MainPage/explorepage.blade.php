@@ -92,6 +92,7 @@
                     'author' => $article->author,
                     'date' => $article->date,
                     'thumbnail' => $article->thumbnail,
+                    'thumbnail_position' => $article->thumbnail_position ?? '50% 50%',
                     'views' => $article->views,
                     'discussion_count' => $article->discussion_count,
                 ]" />
@@ -277,7 +278,7 @@
                 wrapper.innerHTML = `
                     <a href="/blog/${article.slug}" class="group cursor-pointer">
                         <div class="relative w-full aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden mb-4">
-                            <img src="${article.thumbnail}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" />
+                            <img src="${article.thumbnail}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" style="object-position: ${article.thumbnail_position || '50% 50%'};" loading="lazy" decoding="async" />
                         </div>
                         <div class="space-y-2">
                             <div class="flex items-center gap-2 flex-wrap">

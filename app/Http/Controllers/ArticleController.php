@@ -56,6 +56,8 @@ class ArticleController extends Controller
             'description' => 'nullable|string',
             'cover_image' => 'nullable|string',
             'cover_image_public_id' => 'nullable|string',
+            'cover_position_x' => 'nullable|integer|min:0|max:100',
+            'cover_position_y' => 'nullable|integer|min:0|max:100',
         ]);
 
         $article = new Article;
@@ -72,6 +74,14 @@ class ArticleController extends Controller
 
         if ($request->cover_image_public_id) {
             $article->cover_image_public_id = $request->cover_image_public_id;
+        }
+
+        if ($request->filled('cover_position_x')) {
+            $article->cover_position_x = (int) $request->cover_position_x;
+        }
+
+        if ($request->filled('cover_position_y')) {
+            $article->cover_position_y = (int) $request->cover_position_y;
         }
 
         $article->save();
@@ -155,6 +165,8 @@ class ArticleController extends Controller
             'tag_ids' => 'nullable|array|max:5',
             'tag_ids.*' => 'integer|exists:tags,id',
             'cover_image' => 'nullable|string',
+            'cover_position_x' => 'nullable|integer|min:0|max:100',
+            'cover_position_y' => 'nullable|integer|min:0|max:100',
             'sections.*.image_position_x' => ['nullable','integer','min:0','max:100',],
             'sections.*.image_position_y' => ['nullable','integer','min:0','max:100',],
         ]);
@@ -352,6 +364,16 @@ class ArticleController extends Controller
                     }
                 }
             }
+
+            /*
+            * Cover focal point (object-position, 0-100). Saved independently of the
+            * cover file so repositioning alone never touches the stored image.
+            */
+            if ($request->filled('cover_position_x') || $request->filled('cover_position_y')) {
+                $article->cover_position_x = (int) $request->input('cover_position_x', $article->cover_position_x ?? 50);
+                $article->cover_position_y = (int) $request->input('cover_position_y', $article->cover_position_y ?? 50);
+                $article->save();
+            }
         });
 
         return response()->json([
@@ -497,6 +519,8 @@ class ArticleController extends Controller
             'category' => $article->category->name ?? '',
             'category_id' => $article->category_id,
             'cover_image' => $article->cover_image,
+            'cover_position_x' => $article->cover_position_x ?? 50,
+            'cover_position_y' => $article->cover_position_y ?? 50,
             'status' => $article->status,
             'tags' => $article->tags->map(fn ($t) => [
                 'id' => $t->id,
