@@ -10,6 +10,7 @@
                  alt="{{ $article->title }}"
                  loading="lazy"
                  class="hidden h-14 w-24 shrink-0 rounded-lg object-cover sm:block"
+                 style="object-position: {{ coverObjectPosition($article) }};"
                  onerror="this.style.display='none'">
         @endif
 

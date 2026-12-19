@@ -54,6 +54,7 @@
                     'date'        => $article->created_at->format('M d, Y'),
                     'status'      => $article->status,
                     'thumbnail'   => $article->cover_image ?: null,
+                    'thumbnail_position'   => coverObjectPosition($article),
                 ]" />
             @empty
                 <p class="py-8 text-center text-sm text-gray-400">Belum ada artikel. Klik "New Article" untuk mulai menulis!</p>

@@ -5,7 +5,7 @@
     {{-- Thumbnail --}}
     <a href="/blog/{{ $article->slug ?? '#' }}" class="block aspect-[16/9] w-full flex-shrink-0 overflow-hidden rounded-md bg-gray-100 sm:h-24 sm:w-32 sm:aspect-auto">
         @if($article->thumbnail ?? false)
-            <img src="{{ imageUrl($article->thumbnail) }}" alt="{{ $article->title ?? 'Article' }}" class="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" />
+            <img src="{{ imageUrl($article->thumbnail) }}" alt="{{ $article->title ?? 'Article' }}" class="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" style="object-position: {{ $article->thumbnail_position ?? '50% 50%' }};" />
         @else
             <div class="flex h-full w-full items-center justify-center">
                 <svg class="h-8 w-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">

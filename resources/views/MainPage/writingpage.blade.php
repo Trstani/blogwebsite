@@ -644,14 +644,25 @@
              ARTICLE COVER
         ====================================================== --}}
         <div class="mb-6 sm:mb-8">
-            <div id="coverPreviewContainer" class="relative bg-gray-100 rounded-lg overflow-hidden w-full aspect-video mb-4">
-                <img id="coverPreview" src="" alt="Article cover" class="w-full h-full object-cover" />
+            <div id="coverPreviewContainer"
+                 class="relative bg-gray-100 rounded-lg overflow-hidden w-full aspect-video mb-2 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                 style="touch-action: none;"
+                 tabindex="0"
+                 role="group"
+                 aria-label="Article cover. Drag, or use the arrow keys, to choose which part of the image is shown.">
+                <img id="coverPreview" src="" alt="Article cover" draggable="false" class="w-full h-full object-cover pointer-events-none" style="object-position: 50% 50%;" />
+                <div id="coverDragHint" class="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs text-white">
+                    Drag to reposition
+                </div>
                 <div id="coverPlaceholder" class="absolute inset-0 flex items-center justify-center bg-gray-200 text-gray-400">
                     <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0l9.172 9.172M4 16l1.414-1.414a2 2 0 012.828 0l8.172 8.172M4 16h16M12 2h.01" />
                     </svg>
                 </div>
             </div>
+            <p class="mb-3 text-xs text-gray-400">
+                Drag the image to choose which part is shown. The cover appears in several sizes, so keep the important part near the center.
+            </p>
             <button type="button" onclick="openCoverModal()" class="px-4 py-2 text-sm border border-gray-200 rounded-md text-gray-600 hover:border-gray-400 hover:text-gray-800 transition-colors">
                 Change Cover
             </button>
@@ -667,6 +678,10 @@
                     </svg>
                     <p class="text-sm text-gray-400">Click to upload cover</p>
                 </div>
+                <p class="mt-3 text-xs text-gray-400">
+                    Recommended: landscape 16:9, at least 1200 &times; 675 px (JPEG, PNG or WebP, max 10 MB).
+                    Other shapes are cropped, but you can drag the cover afterwards to choose the visible part.
+                </p>
                 <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleCoverUpload(this)" />
                 <div class="mt-4 flex gap-3">
                     <button type="button" onclick="closeCoverModal()" class="flex-1 px-4 py-2 text-sm border border-gray-200 rounded-md text-gray-600 hover:border-gray-400">Cancel</button>
@@ -2040,6 +2055,10 @@
             if (coverImage) {
                 payload.cover_image = coverImage;
             }
+
+            // Cover focal point (always sent; saving it never touches the stored file)
+            payload.cover_position_x = Math.round(coverPosition.x);
+            payload.cover_position_y = Math.round(coverPosition.y);
             
             const response = await fetch(`/articles/${currentArticleId}/sections`, {
                 method: 'POST',
@@ -2107,6 +2126,7 @@
                 
                 // Load cover image
                 if (data.cover_image) {
+                    setCoverPosition(data.cover_position_x, data.cover_position_y);
                     setCoverPreview(data.cover_image);
                     sessionStorage.setItem('articleCover', data.cover_image);
                 } else {
@@ -2340,6 +2360,8 @@
             preview.src = coverUrl;
             preview.style.display = 'block';
             placeholder.style.display = 'none';
+            applyCoverPosition();
+            toggleCoverHint(true);
         }
 
         function clearCoverPreview() {
@@ -2351,6 +2373,8 @@
             preview.removeAttribute('src');
             preview.style.display = 'none';
             placeholder.style.display = 'flex';
+            setCoverPosition(50, 50);
+            toggleCoverHint(false);
         }
 
         async function createArticle(title, categoryId, description) {
@@ -2382,7 +2406,9 @@
                         category_id: parseInt(categoryId),
                         description: description,
                         cover_image: coverImage,
-                        cover_image_public_id: coverPublicId
+                        cover_image_public_id: coverPublicId,
+                        cover_position_x: Math.round(coverPosition.x),
+                        cover_position_y: Math.round(coverPosition.y)
                     })
                 });
 
@@ -2465,6 +2491,114 @@
             `;
         }
 
+        // ========== COVER POSITION (drag to choose the visible part) ==========
+        // Posisi disimpan sebagai persen 0-100 (CSS object-position), sama seperti gambar pada section.
+        let coverPosition = { x: 50, y: 50 };
+
+        function clampPercent(value) {
+            const n = Number(value);
+            return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 50;
+        }
+
+        function applyCoverPosition() {
+            const img = document.getElementById('coverPreview');
+            if (img) img.style.objectPosition = `${coverPosition.x}% ${coverPosition.y}%`;
+        }
+
+        function setCoverPosition(x, y) {
+            coverPosition = { x: clampPercent(x ?? 50), y: clampPercent(y ?? 50) };
+            applyCoverPosition();
+        }
+
+        function toggleCoverHint(visible) {
+            const frame = document.getElementById('coverPreviewContainer');
+            const hint = document.getElementById('coverDragHint');
+            if (hint) hint.classList.toggle('hidden', !visible);
+            if (frame) frame.style.cursor = visible ? 'grab' : '';
+        }
+
+        function initCoverPositionDrag() {
+            const frame = document.getElementById('coverPreviewContainer');
+            const img = document.getElementById('coverPreview');
+            if (!frame || !img || frame.dataset.dragInitialized === 'true') return;
+            frame.dataset.dragInitialized = 'true';
+
+            let dragging = false;
+            let moved = false;
+            let startX = 0;
+            let startY = 0;
+            let initial = { x: 50, y: 50 };
+            let overflow = { x: 0, y: 0 };
+
+            const hasCover = () => !!img.getAttribute('src') && img.style.display !== 'none';
+
+            // Seberapa jauh gambar (setelah object-fit: cover) melebihi kotak pada tiap sumbu.
+            // Dengan ini seretan 1 px menggeser gambar tepat 1 px mengikuti kursor.
+            function measureOverflow() {
+                const iw = img.naturalWidth;
+                const ih = img.naturalHeight;
+                const cw = frame.clientWidth;
+                const ch = frame.clientHeight;
+                if (!iw || !ih || !cw || !ch) return { x: 0, y: 0 };
+                const scale = Math.max(cw / iw, ch / ih);
+                return { x: Math.max(0, iw * scale - cw), y: Math.max(0, ih * scale - ch) };
+            }
+
+            frame.addEventListener('pointerdown', function (event) {
+                if (event.button !== 0 || !hasCover()) return;
+                dragging = true;
+                moved = false;
+                startX = event.clientX;
+                startY = event.clientY;
+                initial = { ...coverPosition };
+                overflow = measureOverflow();
+                frame.style.cursor = 'grabbing';
+                try { frame.setPointerCapture(event.pointerId); } catch (_) { /* tidak semua browser mendukung */ }
+                event.preventDefault();
+            });
+
+            frame.addEventListener('pointermove', function (event) {
+                if (!dragging) return;
+                const dx = event.clientX - startX;
+                const dy = event.clientY - startY;
+                if (!moved && Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+                moved = true;
+
+                coverPosition = {
+                    x: overflow.x > 0.5 ? clampPercent(initial.x - (dx / overflow.x) * 100) : initial.x,
+                    y: overflow.y > 0.5 ? clampPercent(initial.y - (dy / overflow.y) * 100) : initial.y,
+                };
+                applyCoverPosition();
+            });
+
+            function finishDrag() {
+                if (!dragging) return;
+                dragging = false;
+                frame.style.cursor = hasCover() ? 'grab' : '';
+                if (moved) markDirty();
+            }
+            frame.addEventListener('pointerup', finishDrag);
+            frame.addEventListener('pointercancel', finishDrag);
+            frame.addEventListener('lostpointercapture', finishDrag);
+
+            // Keyboard: tombol panah menggeser titik fokus 2% per tekan.
+            frame.addEventListener('keydown', function (event) {
+                if (!hasCover()) return;
+                const step = 2;
+                const delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+                if (!delta) return;
+                event.preventDefault();
+                setCoverPosition(coverPosition.x + delta[0], coverPosition.y + delta[1]);
+                markDirty();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCoverPositionDrag);
+        } else {
+            initCoverPositionDrag();
+        }
+
         // ========== COVER UPLOAD FUNCTIONS ==========
         function openCoverModal() {
             document.getElementById('coverModal').classList.remove('hidden');
@@ -2511,6 +2645,8 @@
                     document.getElementById('coverPreview').src = coverUrl;
                     document.getElementById('coverPreview').style.display = 'block';
                     document.getElementById('coverPlaceholder').style.display = 'none';
+                    setCoverPosition(50, 50); // gambar baru: mulai dari tengah
+                    toggleCoverHint(true);
                     sessionStorage.setItem('articleCover', coverPath);
                     
                     markDirty();

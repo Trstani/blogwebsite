@@ -16,6 +16,8 @@ class Article extends Model
         'description',
         'cover_image',
         'cover_image_public_id',
+        'cover_position_x',
+        'cover_position_y',
         'category_id',
         'author_id',
         'status',

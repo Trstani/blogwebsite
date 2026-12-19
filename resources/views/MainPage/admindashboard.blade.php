@@ -186,7 +186,7 @@
 
                                     <div class="flex-shrink-0 w-20 sm:w-24 aspect-[4/3] bg-gray-100 rounded-md overflow-hidden">
                                         @if($article->cover_image)
-                                            <img src="{{ imageUrl($article->cover_image) }}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+                                            <img src="{{ imageUrl($article->cover_image) }}" class="w-full h-full object-cover" style="object-position: {{ coverObjectPosition($article) }};" loading="lazy" decoding="async" />
                                         @else
                                             <div class="w-full h-full flex items-center justify-center">
                                                 <span class="text-gray-300 text-2xl">—</span>
@@ -346,7 +346,7 @@
 
                                     <div class="w-16 h-12 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                                         @if($article->cover_image)
-                                            <img src="{{ imageUrl($article->cover_image) }}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+                                            <img src="{{ imageUrl($article->cover_image) }}" class="w-full h-full object-cover" style="object-position: {{ coverObjectPosition($article) }};" loading="lazy" decoding="async" />
                                         @else
                                             <div class="w-full h-full flex items-center justify-center">
                                                 <span class="text-gray-300 text-lg">—</span>

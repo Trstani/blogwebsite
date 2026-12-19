@@ -14,6 +14,7 @@ Platform blog multi-penulis untuk [blog.create-eve.com](https://blog.create-eve.
 **Penulis**
 - Registrasi dengan verifikasi OTP email, reset password, dan profil (avatar, bio).
 - Editor artikel berbasis section (teks Quill, gambar, video, GIF) dengan posisi gambar yang bisa digeser.
+- Cover artikel juga bisa digeser (seret atau tombol panah) untuk memilih bagian yang tampil; titik fokusnya dipakai di semua ukuran tampilan cover (halaman baca, kartu, featured, thumbnail). Rasio yang disarankan 16:9, minimal 1200 × 675 px.
 - Alur status artikel: `draft` → `pending` → `published` (atau `rejected` dengan catatan admin).
 
 **Admin**
